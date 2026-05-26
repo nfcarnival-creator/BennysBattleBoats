@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Benny's Battle Boats</title>
+    <link rel="stylesheet" href="styles/main.css">
+</head>
+<body>
+    <div class="app-shell">
+        <header class="game-header">
+            <h1 class="game-title">Benny's Battle Boats</h1>
+            <div class="turn-indicator" id="turnIndicator"></div>
+        </header>
+        <section class="game-layout">
+            <div class="board-column">
+                <div class="board-card" id="playerBoardCard">
+                    <div class="grid-grid" id="playerBoard"></div>
+                    
+                    <div class="menu-buttons" id="menuButtons">
+                        <button id="randomizeBtn" class="action-btn randomize-btn">Randomize All</button>
+                        <button id="startGameBtn" class="start-game-btn">Start Game</button>
+                    </div>
+                    
+                    <div class="status" id="statusText">Click on a ship to select it, or click empty space to move.</div>
+                </div>
+            </div>
+            <div class="board-column">
+                <div class="board-card" id="enemyBoardCard">
+                    <h2>Enemy Grid</h2>
+                    <div class="grid-grid" id="enemyBoard"></div>
+                </div>
+            </div>
+        </section>
+        
+        <!-- Ship Action Modal -->
+        <div class="modal-overlay" id="shipActionModal" style="display: none;">
+            <div class="modal-content ship-action-modal">
+                <h3 id="shipActionTitle">Ship Name</h3>
+                <div class="ship-action-preview" id="shipActionPreview"></div>
+                <div class="modal-buttons">
+                    <button id="rotateShipModalBtn" class="modal-btn rotate-btn">Rotate Ship</button>
+                    <button id="moveShipModalBtn" class="modal-btn move-btn">Move Ship</button>
+                    <button id="cancelShipModalBtn" class="modal-btn cancel-btn">Cancel</button>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Game Over Modal -->
+        <div class="modal-overlay" id="gameOverModal" style="display: none;">
+            <div class="modal-content game-over-modal">
+                <h2 id="gameOverTitle">Game Over</h2>
+                <p id="gameOverMessage"></p>
+            </div>
+        </div>
+        
+        <!-- Sunk Ship Toast -->
+        <div class="sunk-toast" id="sunkToast"></div>
+    </div>
+
+    <script src="scripts/battleship.js"></script>
+</body>
+</html>

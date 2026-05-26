@@ -1,0 +1,807 @@
+button#randomizeButton {
+    width: 100%;
+    padding: clamp(10px, 2vh, 18px) clamp(12px, 2vw, 20px);
+    border: 0;
+    border-radius: 8px;
+    margin-bottom: clamp(8px, 1.5vh, 14px);
+    font-size: clamp(0.9rem, 2vw, 1.2rem);
+    cursor: pointer;
+    background: #2ecc40;
+    color: #fff;
+    transition: background 0.2s ease, opacity 0.2s;
+}
+button#randomizeButton:hover {
+    background: #27ae38;
+    opacity: 0.95;
+}
+*, *::before, *::after {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    height: 100vh;
+    width: 100vw;
+    font-family: Arial, sans-serif;
+    background: radial-gradient(circle at top, #0a2a4b 0%, #02111f 60%);
+    color: #f7f7f7;
+    overflow: hidden;
+}
+
+.app-shell {
+    width: 100vw;
+    height: 100vh;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+}
+
+header {
+    display: none;
+}
+
+.game-header {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: clamp(6px, 1vh, 12px) clamp(12px, 2vw, 24px);
+    background: rgba(0, 0, 0, 0.3);
+    flex-shrink: 0;
+}
+
+.game-title {
+    margin: 0;
+    font-size: clamp(1.2rem, 3vw, 1.8rem);
+    font-weight: 700;
+    color: #78c6ff;
+    text-shadow: 0 2px 8px rgba(120, 198, 255, 0.4);
+    letter-spacing: 1px;
+}
+
+.turn-indicator {
+    margin-top: clamp(2px, 0.5vh, 6px);
+    font-size: clamp(0.8rem, 1.8vw, 1rem);
+    font-weight: 600;
+    padding: clamp(3px, 0.5vh, 6px) clamp(10px, 1.5vw, 16px);
+    border-radius: 20px;
+    min-height: 1.2em;
+}
+
+.turn-indicator.player-turn {
+    background: rgba(46, 204, 64, 0.2);
+    color: #2ecc40;
+    border: 1px solid rgba(46, 204, 64, 0.4);
+}
+
+.turn-indicator.enemy-turn {
+    background: rgba(242, 80, 66, 0.2);
+    color: #f25042;
+    border: 1px solid rgba(242, 80, 66, 0.4);
+}
+
+header h1 {
+    margin: 0;
+    font-size: 1.4rem;
+}
+
+header p {
+    margin: 4px auto 0;
+    max-width: 760px;
+    color: #c8d8f0;
+    font-size: 0.85rem;
+}
+
+.game-layout {
+    flex: 1;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 0;
+    overflow: hidden;
+    min-height: 0;
+    width: 100%;
+}
+
+.board-column {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 0;
+}
+
+/* grid-grid styles defined below */
+
+.grid-label:first-child {
+    background: transparent;
+}
+.ship-selector h2 {
+    margin-top: 0;
+    font-size: 1.2rem;
+}
+
+/* Combat log removed: styles cleaned up */
+
+.ship-list {
+    background: rgba(255,255,255,0.06);
+    border: 1px solid rgba(255,255,255,0.14);
+    border-radius: 14px;
+    padding: clamp(16px, 3vw, 30px);
+    width: clamp(320px, 60vw, 600px);
+    margin: 0 auto;
+    box-shadow: 0 14px 30px rgba(0,0,0,0.25);
+    display: grid;
+    gap: clamp(10px, 2vh, 18px);
+    margin-bottom: clamp(14px, 2vh, 24px);
+}
+
+.ship-button {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: clamp(12px, 2.5vh, 24px) clamp(14px, 2.5vw, 28px);
+    border: 1px solid rgba(255,255,255,0.16);
+    border-radius: 10px;
+    background: rgba(255,255,255,0.04);
+    color: #f7f7f7;
+    cursor: pointer;
+    font-size: clamp(0.9rem, 2vw, 1.3rem);
+    transition: background 0.2s ease, transform 0.1s ease;
+}
+
+.ship-button:hover {
+    background: rgba(255,255,255,0.12);
+}
+
+.ship-button.selected {
+    border-color: #78c6ff;
+    background: rgba(120,198,255,0.14);
+}
+
+.ship-button.placed {
+    border-color: #4caf50;
+    background: rgba(76,175,80,0.16);
+    color: #d7f8d7;
+}
+
+.ship-button .ship-size {
+    color: #a6c9ff;
+    font-size: clamp(0.75rem, 1.5vw, 0.95rem);
+}
+
+/* Ship graphical representation */
+.ship-button {
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: clamp(8px, 1.5vh, 14px);
+}
+
+.ship-info {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+}
+
+.ship-name {
+    font-weight: 600;
+    font-size: clamp(1rem, 2.5vw, 1.4rem);
+}
+
+.ship-graphic {
+    display: flex;
+    gap: 3px;
+    justify-content: center;
+    transition: all 0.2s ease;
+}
+
+.ship-graphic.vertical {
+    flex-direction: column;
+    align-items: center;
+}
+
+.ship-cell {
+    width: clamp(20px, 4vw, 36px);
+    height: clamp(20px, 4vw, 36px);
+    background: #4b95f3;
+    border-radius: 4px;
+    border: 2px solid #78c6ff;
+    box-shadow: inset 0 0 8px rgba(255,255,255,0.2);
+}
+
+.ship-button.placed .ship-cell {
+    background: #4caf50;
+    border-color: #81c784;
+}
+
+.ship-button.selected .ship-cell {
+    background: #64b5f6;
+    border-color: #90caf9;
+    box-shadow: 0 0 10px rgba(120,198,255,0.5);
+}
+
+/* Center ship selector */
+.ship-selector {
+    text-align: center;
+}
+
+.ship-selector h2 {
+    margin-bottom: clamp(16px, 3vh, 28px);
+    font-size: clamp(1.4rem, 3.5vw, 2.2rem);
+}
+
+button#resetButton {
+    width: 100%;
+    padding: clamp(10px, 2vh, 18px) clamp(12px, 2vw, 20px);
+    border: 0;
+    border-radius: 8px;
+    margin-bottom: clamp(8px, 1.5vh, 14px);
+    font-size: clamp(0.9rem, 2vw, 1.2rem);
+    cursor: pointer;
+    background: #d23f52;
+    color: #fff;
+}
+
+button#resetButton:hover {
+    opacity: 0.95;
+}
+
+.status {
+    color: #cbd8fc;
+    margin-top: clamp(6px, 1vh, 12px);
+    min-height: 1.5rem;
+    font-size: clamp(0.8rem, 1.6vw, 1rem);
+}
+
+.boards {
+    display: flex;
+    justify-content: center;
+    gap: 28px;
+    flex-wrap: wrap;
+}
+
+.board-card {
+    background: transparent;
+    border: none;
+    border-radius: 0;
+    padding: clamp(8px, 1.5vh, 16px);
+    box-shadow: none;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+}
+
+.board-card h2 {
+    margin: 0 0 10px;
+    font-size: 1.1rem;
+    text-align: center;
+}
+
+.grid-grid {
+    --cell-size: min(calc((100vw - 40px) / 11), calc((100vh - 180px) / 11));
+    display: grid;
+    grid-template-columns: repeat(11, var(--cell-size));
+    grid-template-rows: repeat(11, var(--cell-size));
+    gap: 2px;
+    width: calc(var(--cell-size) * 11 + 20px);
+    height: calc(var(--cell-size) * 11 + 20px);
+    margin: 0 auto;
+    flex-shrink: 0;
+}
+
+.grid-cell,
+.grid-label {
+    width: var(--cell-size);
+    height: var(--cell-size);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: clamp(0.7rem, calc(var(--cell-size) * 0.35), 1.2rem);
+}
+
+.grid-label {
+    color: #7ea4ff;
+    font-weight: 600;
+}
+
+.grid-cell {
+    position: relative;
+    border-radius: 8px;
+    background: rgba(255,255,255,0.08);
+    cursor: pointer;
+    transition: transform 0.1s ease, background 0.2s ease;
+}
+
+.grid-cell:hover {
+    transform: translateY(-1px);
+    background: rgba(255,255,255,0.16);
+}
+
+.grid-cell.occupied {
+    background: transparent;
+    box-shadow: inset 0 0 0 4px #4b95f3 !important;
+}
+
+/* Selected ship highlight during placement */
+.grid-cell.selected-ship {
+    box-shadow: inset 0 0 0 4px #ffd700, 0 0 15px rgba(255, 215, 0, 0.6) !important;
+    background: rgba(255, 215, 0, 0.15) !important;
+}
+
+/* Player ship hit: red X */
+.grid-cell.player-hit::before,
+.grid-cell.player-hit::after {
+    content: '';
+    position: absolute;
+    left: 28%;
+    top: 28%;
+    width: 5px;
+    height: 38px;
+    background: #f25042;
+    z-index: 2;
+}
+.grid-cell.player-hit::before { transform: translate(-50%, -50%) rotate(45deg); }
+.grid-cell.player-hit::after { transform: translate(-50%, -50%) rotate(-45deg); }
+
+/* Player fired and hit enemy: green circle in bottom right */
+.grid-cell.enemy-hit:not(.player-hit):not(.enemy-sunk)::after {
+    content: '';
+    position: absolute;
+    right: 8%;
+    bottom: 8%;
+    left: auto;
+    top: auto;
+    transform: none;
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    background: #2ecc40;
+    z-index: 2;
+}
+
+/* Enemy ship sunk: green X in bottom right via SVG */
+.grid-cell.enemy-sunk:not(.player-hit) {
+    background: 
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24'%3E%3Cpath d='M4 4L20 20M20 4L4 20' stroke='%232ecc40' stroke-width='4' stroke-linecap='round'/%3E%3C/svg%3E") no-repeat calc(100% - 2px) calc(100% - 2px),
+        rgba(255,255,255,0.08);
+    background-size: 24px 24px, 100% 100%;
+}
+
+/* When both enemy hit player AND player sunk enemy on same cell - green X in bottom right via SVG */
+.grid-cell.enemy-sunk.player-hit {
+    background: 
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24'%3E%3Cpath d='M4 4L20 20M20 4L4 20' stroke='%232ecc40' stroke-width='4' stroke-linecap='round'/%3E%3C/svg%3E") no-repeat calc(100% - 2px) calc(100% - 2px),
+        rgba(255,255,255,0.08) !important;
+    background-size: 24px 24px, 100% 100%;
+}
+
+/* When both enemy hit player AND player hit enemy on same cell - green dot in bottom right via gradient */
+.grid-cell.enemy-hit.player-hit:not(.enemy-sunk) {
+    background: 
+        radial-gradient(circle at 75% 75%, #2ecc40 0%, #2ecc40 11px, transparent 11px),
+        rgba(255,255,255,0.08) !important;
+}
+
+/* Player miss: white circle in bottom right */
+.grid-cell.player-miss:not(.player-hit)::after {
+    content: '';
+    position: absolute;
+    right: 8%;
+    bottom: 8%;
+    left: auto;
+    top: auto;
+    transform: none;
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    background: #ffffff;
+    opacity: 0.95;
+    z-index: 2;
+}
+
+/* When both enemy hit player AND player missed on same cell - white dot in bottom right via gradient */
+.grid-cell.player-miss.player-hit {
+    background: 
+        radial-gradient(circle at 75% 75%, #ffffff 0%, #ffffff 9px, transparent 9px),
+        rgba(255,255,255,0.08) !important;
+}
+
+.grid-cell.miss {
+    background: rgba(255,255,255,0.16);
+    box-shadow: none;
+}
+
+/* When a player's ship square is hit, prefer the red X marker and hide the blue outline */
+/* keep ship outline even when hit; markers overlay the outline */
+
+.grid-cell.disabled {
+    cursor: default;
+}
+
+.grid-card-header {
+    grid-column: 1 / -1;
+    text-align: center;
+    font-weight: 700;
+    margin-bottom: 8px;
+}
+
+.attempt-count {
+    margin-top: 14px;
+    text-align: center;
+    color: #d4e0ff;
+}
+
+@media (max-width: 960px) {
+    .board-card,
+    .ship-selector {
+        width: 100%;
+    }
+}
+
+/* Ship Selection Modal */
+.modal-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    background: rgba(0, 0, 0, 0.85);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 1000;
+}
+
+.modal-content {
+    background: linear-gradient(135deg, #0d3a5c 0%, #061a2e 100%);
+    border: 2px solid rgba(120, 198, 255, 0.4);
+    border-radius: 16px;
+    padding: clamp(24px, 4vw, 48px);
+    text-align: center;
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5), 0 0 40px rgba(78, 150, 243, 0.2);
+    max-width: 90vw;
+    max-height: 90vh;
+    overflow: auto;
+}
+
+.modal-content h3 {
+    margin: 0 0 clamp(16px, 3vh, 28px);
+    font-size: clamp(1.4rem, 4vw, 2.2rem);
+    color: #78c6ff;
+}
+
+.modal-ship-preview {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    margin-bottom: clamp(20px, 4vh, 36px);
+    min-height: clamp(40px, 8vh, 80px);
+    transition: all 0.3s ease;
+}
+
+.modal-ship-preview .ship-graphic {
+    gap: 4px;
+}
+
+.modal-ship-preview .ship-cell {
+    width: clamp(30px, 6vw, 50px);
+    height: clamp(30px, 6vw, 50px);
+    background: #4b95f3;
+    border-radius: 6px;
+    border: 3px solid #78c6ff;
+    box-shadow: inset 0 0 12px rgba(255,255,255,0.25), 0 0 15px rgba(78, 150, 243, 0.4);
+}
+
+.modal-buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: clamp(10px, 2vw, 18px);
+    justify-content: center;
+}
+
+.modal-btn {
+    padding: clamp(12px, 2.5vh, 20px) clamp(20px, 4vw, 36px);
+    border: none;
+    border-radius: 10px;
+    font-size: clamp(0.95rem, 2vw, 1.2rem);
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.modal-btn.rotate-btn {
+    background: #1c4d8a;
+    color: #fff;
+}
+
+.modal-btn.rotate-btn:hover {
+    background: #2563a8;
+    transform: scale(1.05);
+}
+
+.modal-btn.confirm-btn {
+    background: #2ecc40;
+    color: #fff;
+}
+
+.modal-btn.confirm-btn:hover {
+    background: #27ae38;
+    transform: scale(1.05);
+}
+
+.modal-btn.cancel-btn {
+    background: #d23f52;
+    color: #fff;
+}
+
+.modal-btn.cancel-btn:hover {
+    background: #b8334a;
+    transform: scale(1.05);
+}
+
+.modal-btn.move-btn {
+    background: #f39c12;
+    color: #fff;
+}
+
+.modal-btn.move-btn:hover {
+    background: #e67e22;
+    transform: scale(1.05);
+}
+
+/* Ship Action Modal */
+.ship-action-modal {
+    min-width: clamp(280px, 50vw, 400px);
+}
+
+.ship-action-preview {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    margin-bottom: clamp(20px, 4vh, 36px);
+    min-height: clamp(40px, 8vh, 80px);
+}
+
+.ship-action-preview .ship-graphic {
+    display: flex;
+    gap: 4px;
+}
+
+.ship-action-preview .ship-graphic.vertical {
+    flex-direction: column;
+}
+
+.ship-action-preview .ship-cell {
+    width: clamp(28px, 5vw, 45px);
+    height: clamp(28px, 5vw, 45px);
+    background: #4b95f3;
+    border-radius: 5px;
+    border: 2px solid #78c6ff;
+    box-shadow: 0 0 12px rgba(78, 150, 243, 0.5);
+}
+
+/* Game Over Modal */
+.game-over-modal {
+    min-width: clamp(300px, 60vw, 500px);
+    animation: modalPop 0.4s ease-out;
+}
+
+@keyframes modalPop {
+    0% {
+        transform: scale(0.5);
+        opacity: 0;
+    }
+    100% {
+        transform: scale(1);
+        opacity: 1;
+    }
+}
+
+.game-over-modal h2 {
+    margin: 0 0 clamp(12px, 2vh, 20px);
+    font-size: clamp(2rem, 6vw, 3.5rem);
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+}
+
+.game-over-modal h2:contains('Victory') {
+    color: #2ecc40;
+    text-shadow: 0 0 20px rgba(46, 204, 64, 0.6);
+}
+
+#gameOverTitle {
+    color: #78c6ff;
+    text-shadow: 0 0 20px rgba(120, 198, 255, 0.6);
+}
+
+#gameOverModal .game-over-modal:has(#gameOverTitle:contains('Victory')) #gameOverTitle {
+    color: #2ecc40;
+}
+
+.game-over-modal p {
+    margin: 0;
+    font-size: clamp(1.1rem, 3vw, 1.6rem);
+    color: #c8d8f0;
+}
+
+/* Ship Controls - Combined Grid Interface */
+.ship-controls {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: clamp(6px, 1vh, 12px);
+    margin-bottom: clamp(8px, 1.5vh, 14px);
+    padding: clamp(8px, 1.5vw, 16px);
+    background: rgba(255,255,255,0.06);
+    border: 1px solid rgba(255,255,255,0.14);
+    border-radius: 10px;
+}
+
+.ship-cycler {
+    display: flex;
+    align-items: center;
+    gap: clamp(12px, 2vw, 24px);
+}
+
+.cycle-btn {
+    width: clamp(40px, 6vw, 60px);
+    height: clamp(40px, 6vw, 60px);
+    border: 2px solid #78c6ff;
+    border-radius: 50%;
+    background: rgba(120, 198, 255, 0.15);
+    color: #78c6ff;
+    font-size: clamp(1.2rem, 3vw, 2rem);
+    font-weight: bold;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.cycle-btn:hover {
+    background: rgba(120, 198, 255, 0.3);
+    transform: scale(1.1);
+}
+
+.current-ship-display {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: clamp(8px, 1.5vh, 14px);
+    min-width: clamp(150px, 30vw, 300px);
+}
+
+.current-ship-name {
+    font-size: clamp(1.2rem, 3vw, 1.8rem);
+    font-weight: 600;
+    color: #78c6ff;
+}
+
+.current-ship-graphic {
+    display: flex;
+    gap: 4px;
+    justify-content: center;
+    transition: all 0.3s ease;
+}
+
+.current-ship-graphic.vertical {
+    flex-direction: column;
+}
+
+.current-ship-graphic .ship-cell {
+    width: clamp(24px, 4vw, 40px);
+    height: clamp(24px, 4vw, 40px);
+    background: #4b95f3;
+    border-radius: 5px;
+    border: 2px solid #78c6ff;
+    box-shadow: 0 0 10px rgba(78, 150, 243, 0.4);
+}
+
+.placement-buttons {
+    display: flex;
+    gap: clamp(10px, 2vw, 20px);
+    flex-wrap: wrap;
+    justify-content: center;
+}
+
+.menu-buttons {
+    display: flex;
+    gap: clamp(10px, 2vw, 16px);
+    justify-content: center;
+    align-items: stretch;
+    width: 100%;
+    margin-top: clamp(8px, 1.5vh, 14px);
+}
+
+.menu-buttons .action-btn,
+.menu-buttons .start-game-btn {
+    flex: 1;
+    min-width: 0;
+}
+
+.action-btn {
+    padding: clamp(10px, 1.5vh, 14px) clamp(14px, 2.5vw, 22px);
+    border: none;
+    border-radius: 8px;
+    font-size: clamp(0.85rem, 1.8vw, 1rem);
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.action-btn.rotate-btn {
+    background: #1c4d8a;
+    color: #fff;
+}
+
+.action-btn.rotate-btn:hover {
+    background: #2563a8;
+}
+
+.action-btn.randomize-btn {
+    background: #6c5ce7;
+    color: #fff;
+}
+
+.action-btn.randomize-btn:hover {
+    background: #5b4cdb;
+}
+
+.start-game-btn {
+    padding: clamp(10px, 1.5vh, 14px) clamp(16px, 2.5vw, 24px);
+    border: none;
+    border-radius: 8px;
+    background: linear-gradient(135deg, #2ecc40 0%, #27ae60 100%);
+    color: #fff;
+    font-size: clamp(0.9rem, 1.8vw, 1.1rem);
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    box-shadow: 0 4px 15px rgba(46, 204, 64, 0.4);
+}
+
+.start-game-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(46, 204, 64, 0.5);
+}
+
+.ship-controls.hidden {
+    display: none;
+}
+
+.menu-buttons.hidden {
+    display: none;
+}
+
+/* Sunk Ship Toast */
+.sunk-toast {
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%) scale(0.8);
+    background: linear-gradient(135deg, #2ecc40 0%, #27ae60 100%);
+    color: #fff;
+    padding: clamp(16px, 3vh, 28px) clamp(28px, 5vw, 48px);
+    border-radius: 12px;
+    font-size: clamp(1.2rem, 3vw, 1.8rem);
+    font-weight: 700;
+    text-align: center;
+    box-shadow: 0 8px 32px rgba(46, 204, 64, 0.5);
+    opacity: 0;
+    visibility: hidden;
+    transition: all 0.3s ease;
+    z-index: 1000;
+}
+
+.sunk-toast.show {
+    opacity: 1;
+    visibility: visible;
+    transform: translate(-50%, -50%) scale(1);
+}
+
+.sunk-toast.enemy-sunk-toast {
+    background: linear-gradient(135deg, #f25042 0%, #c0392b 100%);
+    box-shadow: 0 8px 32px rgba(242, 80, 66, 0.5);
+}
